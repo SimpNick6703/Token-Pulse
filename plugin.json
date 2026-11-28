@@ -1,7 +1,7 @@
 {
   "name": "token-pulse",
   "displayName": "Token Pulse",
-  "version": "1.2.0",
+  "version": "1.0.0",
   "description": "Persistent multi-agent token ledger, KV cache efficiency, swarm/subagent attribution, and Direct API vs subscription cost analytics across Antigravity, Claude Code, Gemini CLI, and Copilot Chat.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

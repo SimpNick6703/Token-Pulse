@@ -2,6 +2,8 @@
 
 Persistent multi-agent token ledger, KV cache efficiency, Swarm/subagent tree attribution, workspace breakdowns, and Direct API equivalent cost analytics across **Antigravity App**, **Antigravity CLI**, **Claude Code**, **Gemini CLI**, and **GitHub Copilot Chat**.
 
+![Token Pulse Aux Pane UI — This Chat & Window Analytics](docs/assets/showcase-ui.png)
+
 ## Highlights
 
 - **Current-chat-first Sidecar UI** ([`sidecars/token_pulse/`](sidecars/token_pulse/index.html)): Opens cleanly in 3 Swarm-styled tabs (**This Chat**, **Window & API**, and **All Sessions**), with a collapsible **Model API Rate Card** inside **Window & API**.

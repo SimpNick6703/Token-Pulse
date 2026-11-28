@@ -1,6 +1,6 @@
 {
   "name": "token-pulse",
-  "version": "1.2.0",
+  "version": "1.0.0",
   "description": "Persistent multi-agent token ledger, KV cache efficiency, swarm/subagent attribution, and Direct API equivalent cost analytics.",
   "type": "module",
   "license": "MIT",
