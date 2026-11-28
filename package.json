@@ -1,0 +1,41 @@
+{
+  "name": "token-pulse",
+  "version": "1.2.0",
+  "description": "Persistent multi-agent token ledger, KV cache efficiency, swarm/subagent attribution, and Direct API equivalent cost analytics.",
+  "type": "module",
+  "license": "MIT",
+  "author": "SimpNick6703",
+  "homepage": "https://github.com/SimpNick6703/Token-Pulse",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SimpNick6703/Token-Pulse.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SimpNick6703/Token-Pulse/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "token-pulse": "./bin/token-pulse.mjs"
+  },
+  "exports": {
+    ".": "./lib/ledger.mjs"
+  },
+  "files": [
+    "plugin.json",
+    "hooks.json",
+    "README.md",
+    "assets/",
+    "bin/",
+    "config/",
+    "docs/",
+    "lib/",
+    "scripts/",
+    "sidecars/",
+    "skills/"
+  ],
+  "scripts": {
+    "test": "node --no-warnings --test tests/*.mjs"
+  }
+}

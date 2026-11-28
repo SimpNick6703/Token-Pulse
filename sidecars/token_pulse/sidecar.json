@@ -1,0 +1,21 @@
+{
+  "command": "node",
+  "args": ["--no-warnings", "main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Token Pulse",
+  "description": "Multi-agent token consumption, KV cache hit rate, swarm/subagent attribution, and Direct API equivalent cost.",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  },
+  "ui_config": {
+    "display_name": "Token Pulse",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Token Pulse"
+      }
+    ]
+  }
+}

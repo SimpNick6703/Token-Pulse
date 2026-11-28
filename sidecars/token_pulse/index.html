@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; child-src 'none'">
+  <title>Token Pulse</title>
+  <script src="/preload.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ROND,opsz,slnt,wdth,wght@0..100,6..144,-10..0,92..100,100..1000&family=Google+Sans+Code:ital,wght@0,300..800;1,300..800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="loading" class="loading" aria-live="polite" aria-busy="true">
+    <div class="skel-header">
+      <span class="skel skel-line" style="width: 42%; height: 14px"></span>
+      <span class="skel skel-line" style="width: 68%"></span>
+    </div>
+    <div class="skel-tabs">
+      <span class="skel skel-tab"></span>
+      <span class="skel skel-tab"></span>
+      <span class="skel skel-tab"></span>
+    </div>
+    <div class="skel-rows" aria-hidden="true">
+      <div class="skel-stack"><span class="skel skel-line" style="width: 28%"></span><span class="skel skel-line" style="width: 90%"></span><span class="skel skel-line" style="width: 64%"></span></div>
+      <div class="skel-stack"><span class="skel skel-line" style="width: 24%"></span><span class="skel skel-line" style="width: 82%"></span></div>
+      <div class="skel-stack"><span class="skel skel-line" style="width: 32%"></span><span class="skel skel-line" style="width: 76%"></span></div>
+    </div>
+    <p class="loading-caption">Loading this conversation…</p>
+  </div>
+
+  <div id="shell" class="shell hidden">
+    <header class="header">
+      <div class="header-row">
+        <div class="brand">
+          <h1 id="pane-title" class="pane-title">Token Pulse</h1>
+          <span id="ledger-pill" class="badge hidden" title="Persistent SQLite ledger stats"></span>
+        </div>
+        <div class="header-actions">
+          <button id="back-current-btn" type="button" class="ghost-btn sm hidden">Back to Current</button>
+          <span id="live" class="live" role="status" title="Updates automatically every 12s">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="live-label" class="live-label">Live</span>
+          </span>
+          <button id="manual-refresh-btn" type="button" class="icon-btn sm" title="Refresh now" aria-label="Refresh telemetry now">
+            <svg class="icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.65"/><path d="M13.5 2.5v2.75h-2.75"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="tabs" focusgroup="tablist nomemory" role="tablist" aria-label="Token Pulse Views">
+        <button type="button" role="tab" id="tab-session" aria-selected="true" focusgroupstart data-tab="session">This Chat<span id="tab-count-session" class="tab-count"></span></button>
+        <button type="button" role="tab" id="tab-window" aria-selected="false" data-tab="window">Window &amp; API<span id="tab-count-window" class="tab-count"></span></button>
+        <button type="button" role="tab" id="tab-sessions" aria-selected="false" data-tab="sessions">All Sessions<span id="tab-count-sessions" class="tab-count"></span></button>
+      </div>
+    </header>
+
+    <main class="main">
+      <div id="global-toolbar" class="global-toolbar hidden">
+        <div class="global-toolbar-top">
+          <span id="global-ledger-summary" class="muted-meta"></span>
+          <div class="global-toolbar-actions">
+            <button id="ws-clear-btn" type="button" class="ghost-btn sm hidden" title="Clear workspace filter"></button>
+            <span class="select sm">
+              <select id="status-filter" aria-label="History state filter">
+                <option value="all">All Tracked</option>
+                <option value="active">Active Only</option>
+                <option value="deleted">Deleted &amp; Archived</option>
+              </select>
+            </span>
+            <button id="purge-btn" type="button" class="ghost-btn sm hidden" title="Remove deleted and archived sessions from the Token Pulse ledger">
+              Purge
+            </button>
+          </div>
+        </div>
+        <div id="harness-bar" class="agents" role="group" aria-label="Filter by coding agent">
+          <button type="button" class="chip on" data-harness="all"><span>All Agents</span><span class="chip-count">0</span></button>
+          <button type="button" class="chip" data-harness="antigravity_app"><span>AGY App</span><span class="chip-count">0</span></button>
+          <button type="button" class="chip" data-harness="antigravity_cli"><span>AGY CLI</span><span class="chip-count">0</span></button>
+          <button type="button" class="chip" data-harness="claude_code"><span>Claude Code</span><span class="chip-count">0</span></button>
+          <button type="button" class="chip" data-harness="gemini_cli"><span>Gemini CLI</span><span class="chip-count">0</span></button>
+          <button type="button" class="chip" data-harness="copilot_chat"><span>Copilot</span><span class="chip-count">0</span></button>
+        </div>
+      </div>
+
+      <section id="panel-session" role="tabpanel" aria-labelledby="tab-session" tabindex="0">
+        <div class="panel-inner">
+          <div id="session-banner" class="notice hidden" role="status"></div>
+          <div id="session-hero" class="tp-goal"></div>
+          <div id="session-kpis" class="kpi-grid"></div>
+          <div id="session-caveat" class="notice hidden"></div>
+
+          <section id="session-models-card" class="card hidden" aria-labelledby="session-models-title">
+            <div class="card-head">
+              <h2 id="session-models-title" class="card-title">Models Used in Session</h2>
+              <span id="session-models-meta" class="muted-meta"></span>
+            </div>
+            <div id="session-model-timeline" class="timeline-strip hidden"></div>
+            <div id="session-models-list" class="model-list"></div>
+          </section>
+
+          <section id="turn-chart-card" class="card" aria-labelledby="turn-chart-title">
+            <div class="card-head">
+              <h2 id="turn-chart-title" class="card-title">Turn-by-Turn Context &amp; KV Cache</h2>
+              <span id="turn-chart-meta" class="muted-meta"></span>
+            </div>
+            <div id="turn-chart" class="chart-box"></div>
+          </section>
+
+          <section id="agents-section" class="tp-tree-section" aria-labelledby="agents-title">
+            <div class="card-head">
+              <h2 id="agents-title" class="section-h">Coordinator &amp; Subagent Tree</h2>
+              <span id="agents-meta" class="muted-meta"></span>
+            </div>
+            <div id="agents-list" class="tp-tree"></div>
+          </section>
+
+          <section id="concurrent-card" class="card hidden" aria-labelledby="concurrent-title">
+            <div class="card-head">
+              <h2 id="concurrent-title" class="card-title">Concurrent Sessions in Same Window</h2>
+              <span class="muted-meta">Cross-agent overlap</span>
+            </div>
+            <div id="concurrent-list" class="model-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-window" role="tabpanel" aria-labelledby="tab-window" hidden="until-found">
+        <div class="panel-inner">
+          <div class="controls-bar">
+            <div class="segmented" role="group" aria-label="Time Window">
+              <button type="button" class="seg-btn" data-window="5h">5h</button>
+              <button type="button" class="seg-btn on" data-window="24h">24h</button>
+              <button type="button" class="seg-btn" data-window="7d">7d</button>
+              <button type="button" class="seg-btn" data-window="30d">30d</button>
+              <button type="button" class="seg-btn" data-window="all" title="All sessions preserved in the Token Pulse SQLite ledger">All</button>
+            </div>
+            <div class="control-selects">
+              <span class="select sm">
+                <select id="tier-select" aria-label="API Pricing Mode">
+                  <option value="auto">Exact Model Rates</option>
+                  <option value="mid-high">Flat Mid-High ($3/$0.15/$15)</option>
+                  <option value="light">Flat Light ($0.30/$0.015/$1.50)</option>
+                </select>
+              </span>
+              <span class="select sm">
+                <select id="plan-select" aria-label="Monthly Subscription Plan Baseline">
+                  <option value="0">Plan: API Only</option>
+                  <option value="20">Plan: $20/mo Pro</option>
+                  <option value="100">Plan: $100/mo Max</option>
+                  <option value="200">Plan: $200/mo Ultra</option>
+                  <option value="custom">Plan: Custom $</option>
+                </select>
+              </span>
+              <input id="plan-custom-input" class="num-input hidden" type="number" min="1" step="1" placeholder="$/mo" aria-label="Custom monthly subscription USD">
+            </div>
+          </div>
+
+          <div id="pricing-bar" class="pricing-bar">
+            <span id="pricing-meta" class="muted-meta">Loading rate catalog…</span>
+            <button id="refresh-pricing-btn" type="button" class="ghost-btn sm">Verify Live Rates</button>
+          </div>
+
+          <div id="window-kpis" class="kpi-grid"></div>
+          <div id="plan-roi-banner" class="notice accent hidden"></div>
+          <div id="window-caveat" class="notice hidden"></div>
+
+          <section class="card" aria-labelledby="daily-chart-title">
+            <div class="card-head">
+              <h2 id="daily-chart-title" class="card-title">7-Day Daily Burn</h2>
+              <span class="muted-meta">Fresh + Cache + Output</span>
+            </div>
+            <div id="daily-chart" class="chart-box"></div>
+          </section>
+
+          <section class="card" aria-labelledby="harness-breakdown-title">
+            <div class="card-head">
+              <h2 id="harness-breakdown-title" class="card-title">By Coding Agent</h2>
+              <span class="muted-meta">Selected window</span>
+            </div>
+            <div id="harness-breakdown" class="model-list"></div>
+          </section>
+
+          <section class="card" aria-labelledby="workspace-breakdown-title">
+            <div class="card-head">
+              <h2 id="workspace-breakdown-title" class="card-title">By Project / Workspace</h2>
+              <span class="muted-meta">Click to filter</span>
+            </div>
+            <div id="workspace-breakdown" class="model-list"></div>
+          </section>
+
+          <section class="card" aria-labelledby="model-breakdown-title">
+            <div class="card-head">
+              <h2 id="model-breakdown-title" class="card-title">By Model &amp; Direct API Cost</h2>
+              <span class="muted-meta">Per-turn rates &amp; cache savings</span>
+            </div>
+            <div id="model-breakdown" class="model-list"></div>
+          </section>
+
+          <details id="rates-drawer" class="tp-details">
+            <summary class="tp-summary">
+              <span>Model API Rate Card</span>
+              <span id="rates-summary-meta" class="muted-meta"></span>
+            </summary>
+            <div class="tp-details-body">
+              <div class="controls-bar">
+                <label class="search">
+                  <svg class="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+                  <input id="rates-search" type="search" placeholder="Filter models or providers (e.g. claude, gemini, gpt-5)…" aria-label="Filter model rates" autocomplete="off">
+                </label>
+              </div>
+              <div id="rates-meta" class="muted-meta"></div>
+              <div id="rates-list" class="model-list"></div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="panel-sessions" role="tabpanel" aria-labelledby="tab-sessions" hidden="until-found">
+        <div class="panel-inner">
+          <div class="controls-bar">
+            <label class="search">
+              <svg class="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg>
+              <input id="session-search" type="search" placeholder="Search title, workspace, agent, model, or ID…" aria-label="Filter conversations" autocomplete="off">
+            </label>
+            <span id="sessions-count" class="muted-meta"></span>
+          </div>
+
+          <div id="sort-status" class="sr-only" role="status" aria-live="polite"></div>
+
+          <div tabindex="0" role="region" aria-labelledby="sessions-caption" class="table-wrapper">
+            <table id="sessions-table">
+              <caption id="sessions-caption" class="sr-only">All-time recorded conversations filtered by agent, lifecycle state, and workspace</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="text"><button type="button" commandfor="sessions-table" command="--sort">Session</button></th>
+                  <th scope="col" data-type="number"><button type="button" commandfor="sessions-table" command="--sort">Turns</button></th>
+                  <th scope="col" data-type="number"><button type="button" commandfor="sessions-table" command="--sort">Total</button></th>
+                  <th scope="col" data-type="number"><button type="button" commandfor="sessions-table" command="--sort">Cache %</button></th>
+                  <th scope="col" data-type="number"><button type="button" commandfor="sessions-table" command="--sort">Direct API $</button></th>
+                </tr>
+              </thead>
+              <tbody id="sessions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script defer src="/ui/format.js"></script>
+  <script defer src="/ui/api.js"></script>
+  <script defer src="/ui/charts.js"></script>
+  <script defer src="/ui/session_view.js"></script>
+  <script defer src="/ui/window_view.js"></script>
+  <script defer src="/ui/sessions_table.js"></script>
+  <script defer src="/ui/rates_view.js"></script>
+  <script defer src="/app.js"></script>
+</body>
+</html>

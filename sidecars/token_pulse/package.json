@@ -1,0 +1,6 @@
+{
+  "name": "token_pulse",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Token Pulse live usage and KV cache analytics sidecar"
+}

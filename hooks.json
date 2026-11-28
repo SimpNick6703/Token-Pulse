@@ -1,0 +1,11 @@
+{
+  "token-pulse-ledger": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node --no-warnings ./scripts/sync_hook.mjs",
+        "timeout": 10
+      }
+    ]
+  }
+}

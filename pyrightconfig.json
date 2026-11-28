@@ -1,0 +1,11 @@
+{
+  "include": [
+    "skills/token-analytics/scripts",
+    "tests"
+  ],
+  "extraPaths": [
+    "skills/token-analytics/scripts"
+  ],
+  "pythonVersion": "3.14",
+  "typeCheckingMode": "standard"
+}

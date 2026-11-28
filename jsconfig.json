@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "checkJs": true,
+    "allowJs": true,
+    "strict": false,
+    "strictNullChecks": false,
+    "noImplicitAny": false,
+    "noImplicitThis": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "target": "ESNext",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "skipLibCheck": true
+  },
+  "include": [
+    "bin/**/*.mjs",
+    "lib/**/*.mjs",
+    "scripts/**/*.mjs",
+    "sidecars/**/*.js",
+    "sidecars/**/*.mjs",
+    "tests/**/*.mjs",
+    "types/**/*.d.ts"
+  ]
+}

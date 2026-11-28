@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "token-pulse"
+version = "1.2.0"
+description = "Read-only multi-agent token ledger and Direct API cost analyzer CLI for Antigravity App & CLI, Claude Code, Gemini CLI, and GitHub Copilot Chat."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "SimpNick6703" }]
+keywords = ["antigravity", "claude-code", "gemini-cli", "copilot-chat", "token-usage", "llm-pricing"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
+
+[project.urls]
+Homepage = "https://github.com/SimpNick6703/Token-Pulse"
+Repository = "https://github.com/SimpNick6703/Token-Pulse"
+Issues = "https://github.com/SimpNick6703/Token-Pulse/issues"
+
+[project.scripts]
+token-pulse = "token_pulse_cli.analyze_usage:main"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "LICENSE",
+  "README.md",
+  "pyproject.toml",
+  "config/pricing.json",
+  "skills/token-analytics/scripts/analyze_usage.py",
+]
+
+[tool.hatch.build.targets.wheel]
+only-include = [
+  "skills/token-analytics/scripts/analyze_usage.py",
+  "config/pricing.json",
+]
+
+[tool.hatch.build.targets.wheel.sources]
+"skills/token-analytics/scripts" = "token_pulse_cli"
+"config" = "token_pulse_cli"

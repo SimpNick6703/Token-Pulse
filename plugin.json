@@ -1,0 +1,12 @@
+{
+  "name": "token-pulse",
+  "displayName": "Token Pulse",
+  "version": "1.2.0",
+  "description": "Persistent multi-agent token ledger, KV cache efficiency, swarm/subagent attribution, and Direct API vs subscription cost analytics across Antigravity, Claude Code, Gemini CLI, and Copilot Chat.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Analyze token usage, mid-session model switches, and KV cache hit rate for this conversation",
+    "Compare my last 7 days of Direct API equivalent spend against my subscription across all coding agents",
+    "Show deleted or archived sessions preserved in my Token Pulse ledger"
+  ]
+}
