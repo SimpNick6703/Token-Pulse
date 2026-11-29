@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -966,6 +966,30 @@ test('sidecar HTTP server serves session/snapshot/pricing routes and token-guard
   } finally {
     child.kill('SIGTERM');
     await new Promise((resolve) => child.once('exit', () => resolve()));
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('plugin.json suggestedPrompts includes cache TTL prompt and bin install-skill installs all skills', () => {
+  const manifest = JSON.parse(readFileSync(join(process.cwd(), 'plugin.json'), 'utf-8'));
+  assert.equal(Array.isArray(manifest.suggestedPrompts), true);
+  assert.equal(manifest.suggestedPrompts.length, 3);
+  assert.ok(manifest.suggestedPrompts.some((p) => p.toLowerCase().includes('cache ttl')));
+
+  const dir = mkdtempSync(join(tmpdir(), 'tp-skills-install-'));
+  try {
+    const cli = join(process.cwd(), 'bin', 'token-pulse.mjs');
+    const resAll = spawnSync(process.execPath, [cli, 'install-skill', '--target', dir], { encoding: 'utf-8' });
+    assert.equal(resAll.status, 0, resAll.stderr);
+    assert.equal(existsSync(join(dir, 'token-analytics', 'SKILL.md')), true);
+    assert.equal(existsSync(join(dir, 'cache-ttl', 'SKILL.md')), true);
+    assert.equal(existsSync(join(dir, 'cache-ttl', 'scripts', 'estimate_cache_ttl.py')), true);
+
+    const legacyTarget = join(dir, 'legacy', 'token-analytics');
+    const resLegacy = spawnSync(process.execPath, [cli, 'install-skill', '--target', legacyTarget], { encoding: 'utf-8' });
+    assert.equal(resLegacy.status, 0, resLegacy.stderr);
+    assert.equal(existsSync(join(legacyTarget, 'SKILL.md')), true);
+  } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });

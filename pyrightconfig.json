@@ -1,10 +1,12 @@
 {
   "include": [
     "skills/token-analytics/scripts",
+    "skills/cache-ttl/scripts",
     "tests"
   ],
   "extraPaths": [
-    "skills/token-analytics/scripts"
+    "skills/token-analytics/scripts",
+    "skills/cache-ttl/scripts"
   ],
   "pythonVersion": "3.14",
   "typeCheckingMode": "standard"

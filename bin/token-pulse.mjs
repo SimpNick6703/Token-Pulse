@@ -10,9 +10,9 @@
  *   npx token-pulse pricing
  *   npx token-pulse install-skill
  */
-import { cpSync, existsSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   buildSnapshot,
@@ -48,7 +48,7 @@ Usage:
   token-pulse report [--window 5h|24h|7d|30d|all] [--harness all|...] [--workspace NAME] [--plan-usd N] [--format text|json]
   token-pulse sync
   token-pulse pricing [--force]
-  token-pulse install-skill [--target DIR]
+  token-pulse install-skill [--skill all|token-analytics|cache-ttl] [--target DIR]
 `);
 }
 
@@ -126,14 +126,52 @@ async function runPricing(argv) {
 }
 
 function runInstallSkill(argv) {
-  const target = readFlag(argv, '--target', join(homedir(), '.agents', 'skills', 'token-analytics'));
-  const src = join(REPO_ROOT, 'skills', 'token-analytics');
-  if (!existsSync(src)) {
-    throw new Error('skills/token-analytics source directory not found');
+  const skillsRoot = join(REPO_ROOT, 'skills');
+  if (!existsSync(skillsRoot)) {
+    throw new Error('skills source directory not found');
   }
-  mkdirSync(dirname(target), { recursive: true });
-  cpSync(src, target, { recursive: true });
-  console.log(`Installed token-analytics skill -> ${target}`);
+  const available = readdirSync(skillsRoot, { withFileTypes: true })
+    .filter((ent) => ent.isDirectory() && existsSync(join(skillsRoot, ent.name, 'SKILL.md')))
+    .map((ent) => ent.name);
+  if (available.length === 0) {
+    throw new Error('no skills found under skills/');
+  }
+
+  const skillArg = readFlag(argv, '--skill', 'all');
+  const explicitTarget = readFlag(argv, '--target', '');
+  const defaultRoot = join(homedir(), '.agents', 'skills');
+
+  // Preserve legacy single-skill `--target /path/to/token-analytics` invocations.
+  if (explicitTarget && skillArg === 'all' && available.includes(basename(explicitTarget))) {
+    const skillName = basename(explicitTarget);
+    mkdirSync(dirname(explicitTarget), { recursive: true });
+    cpSync(join(skillsRoot, skillName), explicitTarget, { recursive: true });
+    console.log(`Installed ${skillName} skill -> ${explicitTarget}`);
+    return;
+  }
+
+  const selected = skillArg === 'all' ? available : [skillArg];
+  for (const name of selected) {
+    if (!available.includes(name)) {
+      throw new Error(`Unknown skill '${name}'. Available: ${available.join(', ')}`);
+    }
+  }
+
+  if (explicitTarget && selected.length === 1) {
+    const dest = basename(explicitTarget) === selected[0] ? explicitTarget : join(explicitTarget, selected[0]);
+    mkdirSync(dirname(dest), { recursive: true });
+    cpSync(join(skillsRoot, selected[0]), dest, { recursive: true });
+    console.log(`Installed ${selected[0]} skill -> ${dest}`);
+    return;
+  }
+
+  const targetRoot = explicitTarget || defaultRoot;
+  mkdirSync(targetRoot, { recursive: true });
+  for (const name of selected) {
+    const dest = join(targetRoot, name);
+    cpSync(join(skillsRoot, name), dest, { recursive: true });
+    console.log(`Installed ${name} skill -> ${dest}`);
+  }
 }
 
 const [, , cmd = 'help', ...rest] = process.argv;

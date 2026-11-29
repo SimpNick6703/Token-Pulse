@@ -10,7 +10,7 @@ Persistent multi-agent token ledger, KV cache efficiency, Swarm/subagent tree at
 - **Async background ingestion** ([`lib/sync_worker.mjs`](lib/sync_worker.mjs), [`scripts/sync_hook.mjs`](scripts/sync_hook.mjs)): Keeps the UI responsive while indexing thousands of turns in a background worker thread and updating the active chat on every Antigravity `Stop` hook.
 - **Exact per-turn API pricing & prorated ROI** ([`lib/pricing.mjs`](lib/pricing.mjs), [`lib/pricing_sync.mjs`](lib/pricing_sync.mjs)): Accounts for 5m vs 1h cache writes, context-length tier cliffs, mid-session model switches (via an inline chronological timeline), Anthropic US residency (`1.1x`) / Batch API (`0.5x`), `unknown`/`output_only` telemetry caveats, and prorated subscription comparisons (`5h`, `24h`, `7d`, `30d`, `All`).
 - **Plug-and-play adapters** ([`lib/adapters/`](lib/adapters/index.mjs)): Cross-platform log discovery (Linux, macOS, Windows) with Swarm `members.json` and subagent tree attribution.
-- **Python CLI skill** ([`skills/token-analytics/`](skills/token-analytics/SKILL.md)): Read-only SQLite reporter with `--workspace`, `--conversation`, `--hours`, `--plan-usd`, and `--format markdown|json`.
+- **Python CLI skills** ([`skills/token-analytics/`](skills/token-analytics/SKILL.md), [`skills/cache-ttl/`](skills/cache-ttl/SKILL.md)): Read-only SQLite reporters for token/cost attribution (`--workspace`, `--conversation`, `--hours`, `--plan-usd`) and empirical KV cache TTL / decay estimation.
 
 ## Roadmap
 
@@ -37,15 +37,14 @@ Token Pulse reads logs from **Antigravity App**, **Antigravity CLI**, **Claude C
 
 Paste this prompt into **Antigravity**, **Claude Code**, **Codex**, **OpenCode**, or **Gemini CLI**:
 
-> Install Token Pulse from `https://github.com/SimpNick6703/Token-Pulse`: if running in Antigravity, clone it into my Antigravity plugins directory and verify with `agy plugin validate --strict`; otherwise install `skills/token-analytics` into my agent's skills directory.
+> Install Token Pulse from `https://github.com/SimpNick6703/Token-Pulse`: if running in Antigravity, clone it into my Antigravity plugins directory; otherwise install `skills/token-analytics` and `skills/cache-ttl` into my agent's skills directory.
 
-### 2. Antigravity Plugin (Full Sidecar UI + Stop Hook + Skill)
+### 2. Antigravity Plugin (Full Sidecar UI + Stop Hook + Skills)
 
 Requires **Node.js >= 22** (uses built-in `node:sqlite` and `node:worker_threads`):
 
 ```bash
 git clone https://github.com/SimpNick6703/Token-Pulse.git ~/.gemini/config/plugins/token-pulse
-agy plugin validate --strict ~/.gemini/config/plugins/token-pulse
 ```
 
 Then enable **Token Pulse** in Antigravity's Plugins Manager and open the **Token Pulse** Aux Pane.
